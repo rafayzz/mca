@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Mini Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-brand">
+        <span class="header-dot"></span>
+        <h1 class="header-title">My Mini Dashboard</h1>
+      </div>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+        <span class="toggle-icon" id="toggleIcon">🌙</span>
+        <span class="toggle-label" id="toggleLabel">Dark mode</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+    <div class="grid">
+
+      <!-- 🕒 Time & Date -->
+      <div class="card card--time stagger-1">
+        <div class="card-label">Current Time</div>
+        <div class="card-time" id="clock">--:--:--</div>
+        <div class="card-date" id="dateLine">--- --, ----</div>
+        <div class="card-sub" id="greeting">Good morning ☀️</div>
+      </div>
+
+      <!-- 🌤 Weather -->
+      <div class="card card--weather stagger-2">
+        <div class="card-label">Weather · Lahore</div>
+        <div class="weather-main">
+          <span class="weather-icon">🌤</span>
+          <span class="weather-temp">28°C</span>
+        </div>
+        <div class="weather-desc">Partly Cloudy</div>
+        <div class="weather-row">
+          <span>💧 Humidity 58%</span>
+          <span>💨 Wind 14 km/h</span>
+        </div>
+        <div class="card-sub">Feels like 31°C</div>
+      </div>
+
+      <!-- 📊 Stats -->
+      <div class="card card--stats stagger-3">
+        <div class="card-label">Stats Overview</div>
+        <div class="stats-grid">
+          <div class="stat">
+            <div class="stat-value">2,840</div>
+            <div class="stat-name">Visitors</div>
+            <div class="stat-change up">↑ 12%</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value">$3,410</div>
+            <div class="stat-name">Revenue</div>
+            <div class="stat-change up">↑ 8%</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value">94</div>
+            <div class="stat-name">Orders</div>
+            <div class="stat-change down">↓ 3%</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value">4.9★</div>
+            <div class="stat-name">Rating</div>
+            <div class="stat-change up">↑ 0.1</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ✅ Tasks -->
+      <div class="card card--tasks stagger-4">
+        <div class="card-label">Today's Tasks</div>
+        <ul class="task-list" id="taskList">
+          <li class="task-item done">
+            <label class="task-label">
+              <input type="checkbox" checked onchange="toggleTask(this)" />
+              <span class="task-text">Review pull requests</span>
+            </label>
+          </li>
+          <li class="task-item done">
+            <label class="task-label">
+              <input type="checkbox" checked onchange="toggleTask(this)" />
+              <span class="task-text">Update project docs</span>
+            </label>
+          </li>
+          <li class="task-item">
+            <label class="task-label">
+              <input type="checkbox" onchange="toggleTask(this)" />
+              <span class="task-text">Deploy to staging</span>
+            </label>
+          </li>
+          <li class="task-item">
+            <label class="task-label">
+              <input type="checkbox" onchange="toggleTask(this)" />
+              <span class="task-text">Send weekly report</span>
+            </label>
+          </li>
+          <li class="task-item">
+            <label class="task-label">
+              <input type="checkbox" onchange="toggleTask(this)" />
+              <span class="task-text">Team sync at 4 PM</span>
+            </label>
+          </li>
+        </ul>
+        <div class="task-add">
+          <input type="text" class="task-input" id="taskInput" placeholder="Add a task…" />
+          <button class="task-btn" onclick="addTask()">+</button>
+        </div>
+        <div class="card-sub" id="taskCount">2 of 5 done</div>
+      </div>
+
+      <!-- 📝 Notes -->
+      <div class="card card--notes stagger-5">
+        <div class="card-label">Quick Notes</div>
+        <textarea
+          class="notes-area"
+          id="notesArea"
+          placeholder="Start typing… notes are saved automatically."
+        ></textarea>
+        <div class="notes-footer">
+          <span class="card-sub" id="charCount">0 characters</span>
+          <button class="clear-btn" onclick="clearNotes()">Clear</button>
+        </div>
+      </div>
+
+      <!-- 💬 Quote -->
+      <div class="card card--quote stagger-6">
+        <div class="card-label">Daily Spark</div>
+        <blockquote class="quote-text" id="quoteText"></blockquote>
+        <cite class="quote-author" id="quoteAuthor"></cite>
+        <button class="quote-btn" onclick="newQuote()">New quote →</button>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    /* ─── THEME TOGGLE ─── */
+    const html = document.documentElement;
+    const toggleBtn = document.getElementById('themeToggle');
+    const toggleIcon = document.getElementById('toggleIcon');
+    const toggleLabel = document.getElementById('toggleLabel');
+
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    html.setAttribute('data-theme', savedTheme);
+    updateToggleUI(savedTheme);
+
+    toggleBtn.addEventListener('click', () => {
+      const current = html.getAttribute('data-theme');
+      const next = current === 'light' ? 'dark' : 'light';
+      html.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      updateToggleUI(next);
+    });
+
+    function updateToggleUI(theme) {
+      if (theme === 'dark') {
+        toggleIcon.textContent = '☀️';
+        toggleLabel.textContent = 'Light mode';
+      } else {
+        toggleIcon.textContent = '🌙';
+        toggleLabel.textContent = 'Dark mode';
+      }
+    }
+
+    /* ─── CLOCK ─── */
+    function updateClock() {
+      const now = new Date();
+      const h = String(now.getHours()).padStart(2, '0');
+      const m = String(now.getMinutes()).padStart(2, '0');
+      const s = String(now.getSeconds()).padStart(2, '0');
+      document.getElementById('clock').textContent = `${h}:${m}:${s}`;
+
+      const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+      const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      document.getElementById('dateLine').textContent =
+        `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`;
+
+      const hr = now.getHours();
+      const greetEl = document.getElementById('greeting');
+      if (hr < 12) greetEl.textContent = 'Good morning ☀️';
+      else if (hr < 17) greetEl.textContent = 'Good afternoon 🌤';
+      else greetEl.textContent = 'Good evening 🌙';
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    /* ─── TASKS ─── */
+    function toggleTask(checkbox) {
+      const li = checkbox.closest('.task-item');
+      li.classList.toggle('done', checkbox.checked);
+      updateTaskCount();
+    }
+
+    function addTask() {
+      const input = document.getElementById('taskInput');
+      const text = input.value.trim();
+      if (!text) return;
+      const li = document.createElement('li');
+      li.className = 'task-item';
+      li.innerHTML = `<label class="task-label">
+        <input type="checkbox" onchange="toggleTask(this)" />
+        <span class="task-text">${text}</span>
+      </label>`;
+      document.getElementById('taskList').appendChild(li);
+      input.value = '';
+      updateTaskCount();
+    }
+
+    document.getElementById('taskInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') addTask();
+    });
+
+    function updateTaskCount() {
+      const total = document.querySelectorAll('.task-item').length;
+      const done = document.querySelectorAll('.task-item.done').length;
+      document.getElementById('taskCount').textContent = `${done} of ${total} done`;
+    }
+    updateTaskCount();
+
+    /* ─── NOTES ─── */
+    const notesArea = document.getElementById('notesArea');
+    const saved = localStorage.getItem('dashboardNotes') || '';
+    notesArea.value = saved;
+    updateCharCount();
+
+    notesArea.addEventListener('input', () => {
+      localStorage.setItem('dashboardNotes', notesArea.value);
+      updateCharCount();
+    });
+
+    function updateCharCount() {
+      document.getElementById('charCount').textContent = `${notesArea.value.length} characters`;
+    }
+
+    function clearNotes() {
+      notesArea.value = '';
+      localStorage.removeItem('dashboardNotes');
+      updateCharCount();
+    }
+
+    /* ─── QUOTES ─── */
+    const quotes = [
+      { text: "The best way to get started is to quit talking and begin doing.", author: "Walt Disney" },
+      { text: "Don't let yesterday take up too much of today.", author: "Will Rogers" },
+      { text: "It's not whether you get knocked down, it's whether you get up.", author: "Vince Lombardi" },
+      { text: "You are never too old to set another goal or to dream a new dream.", author: "C.S. Lewis" },
+      { text: "The secret of getting ahead is getting started.", author: "Mark Twain" },
+      { text: "Believe you can and you're halfway there.", author: "Theodore Roosevelt" },
+      { text: "Act as if what you do makes a difference. It does.", author: "William James" },
+      { text: "Quality is not an act, it is a habit.", author: "Aristotle" },
+    ];
+
+    let lastQuoteIndex = -1;
+
+    function newQuote() {
+      let idx;
+      do { idx = Math.floor(Math.random() * quotes.length); } while (idx === lastQuoteIndex);
+      lastQuoteIndex = idx;
+      const q = quotes[idx];
+      const el = document.getElementById('quoteText');
+      el.style.opacity = '0';
+      setTimeout(() => {
+        document.getElementById('quoteText').textContent = `"${q.text}"`;
+        document.getElementById('quoteAuthor').textContent = `— ${q.author}`;
+        el.style.opacity = '1';
+      }, 180);
+    }
+    newQuote();
+  </script>
+</body>
+</html>
